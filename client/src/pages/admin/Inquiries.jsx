@@ -55,10 +55,13 @@ export default function Inquiries() {
           <article key={q._id} className={`inq-card st-${q.status}`}>
             <div className="inq-head">
               <div>
-                <strong>{q.name}</strong> <span className="muted">· {q.contact}</span>
+                <strong>{q.name}</strong>
+                {q.email && <span className="muted"> · {q.email}</span>}
+                {q.contact && <span className="muted"> · {q.contact}</span>}
               </div>
               <div className="inq-badges">
                 <span className="badge">{q.type}</span>
+                {q.reachVia && <span className="badge">{q.reachVia === 'both' ? 'email + wa' : q.reachVia}</span>}
                 <span className={`badge b-${q.status}`}>{q.status}</span>
               </div>
             </div>

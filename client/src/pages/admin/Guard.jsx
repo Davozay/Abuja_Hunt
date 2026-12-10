@@ -8,7 +8,7 @@ export default function AdminGuard() {
 
   useEffect(() => {
     adminMe()
-      .then(() => setState('ok'))
+      .then((me) => setState(me && me.mustChange ? 'mustChange' : 'ok'))
       .catch((e) => setState(e.status === 401 ? 'denied' : 'error'));
   }, []);
 
@@ -25,6 +25,9 @@ export default function AdminGuard() {
         <p>Is the API running on port 5000?</p>
       </div>
     );
+  }
+  if (state === 'mustChange' && loc.pathname !== '/admin/account') {
+    return <Navigate to="/admin/account" replace />;
   }
   return <Outlet />;
 }

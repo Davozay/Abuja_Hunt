@@ -56,5 +56,19 @@ Visit **http://localhost:5173/admin** and sign in (dev default: `admin` /
 - Overview: spot / tour / inquiry stats, new-inquiry inbox preview
 - Inquiries: filter by status + type, mark read / done / reopen
 - Spots & Tours: create, edit, feature, publish/draft, delete
-- Auth: scrypt-hashed password, short-lived JWT in an httpOnly cookie,
-  login rate limiting, CSRF on every mutation
+- Account: change password (forced when the current one is weak)
+
+## Admin security
+
+- Password policy: 12+ chars, upper + lower + number + symbol, no
+  dictionary words or username, no 3+ repeats — enforced on every change,
+  weak bootstrap passwords force a change at first login
+- Email MFA: logins outside the grace window (`MFA_GRACE_MINUTES`, default
+  30) require a 6-digit code emailed to `ADMIN_EMAIL` (10-min expiry,
+  5 attempts max, hashed at rest, rate limited)
+- Mail setup: set `EMAIL_HOST/PORT/USER/PASS/FROM` in `server/.env` (+
+  `npm install` for nodemailer); without SMTP the code prints in the
+  server terminal instead
+- Idle lock: 10 minutes without mouse/keyboard activity signs out
+  automatically; sessions live in httpOnly cookies with login rate
+  limiting and CSRF on every mutation

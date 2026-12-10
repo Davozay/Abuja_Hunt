@@ -37,7 +37,7 @@ connectDB(process.env.MONGO_URI).finally(async () => {
   if (!process.env.ADMIN_PASS) {
     console.warn('[admin] Using default admin password — set ADMIN_PASS in .env!');
   }
-  await ensureAdmin(user, pass);
+  await ensureAdmin(user, pass, process.env.ADMIN_EMAIL || '');
   console.log(`[admin] Admin user ready (${user})`);
   app.listen(PORT, () => console.log(`[server] Abuja Hunt API on http://localhost:${PORT}`));
 });

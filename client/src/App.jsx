@@ -17,6 +17,7 @@ import AdminSpots from './pages/admin/Spots.jsx';
 import SpotForm from './pages/admin/SpotForm.jsx';
 import AdminTours from './pages/admin/Tours.jsx';
 import TourForm from './pages/admin/TourForm.jsx';
+import Account from './pages/admin/Account.jsx';
 import { ScrollTrigger } from './hooks/useReveal.js';
 
 function ScrollToTop() {
@@ -72,6 +73,7 @@ export default function App() {
               <Route path="tours" element={<AdminTours />} />
               <Route path="tours/new" element={<TourForm />} />
               <Route path="tours/:slug/edit" element={<TourForm />} />
+              <Route path="account" element={<Account />} />
             </Route>
           </Route>
           <Route path="*" element={<NotFound />} />

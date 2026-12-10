@@ -81,19 +81,37 @@ async function createInquiry(doc) {
 // ---------------- Admin ----------------
 const Admin = require('../models/Admin');
 const { hashPassword } = require('./auth');
+const { validatePassword } = require('./password');
 
 const memAdmins = [];
 
-async function ensureAdmin(username, plainPassword) {
+async function ensureAdmin(username, plainPassword, email = '') {
   if (!username || !plainPassword) return null;
   if (isDbConnected()) {
     const existing = await Admin.findOne({ username }).lean();
     if (existing) return existing;
-    return Admin.create({ username, passwordHash: await hashPassword(plainPassword) });
+    const weak = validatePassword(plainPassword, username).length > 0;
+    if (weak) console.warn(`[admin] Initial password for "${username}" is weak — a change will be required at first login.`);
+    return Admin.create({
+      username,
+      passwordHash: await hashPassword(plainPassword),
+      email,
+      mustChangePassword: weak,
+    });
   }
   let admin = memAdmins.find((a) => a.username === username);
   if (!admin) {
-    admin = { _id: `admin-${username}`, username, passwordHash: await hashPassword(plainPassword) };
+    const weak = validatePassword(plainPassword, username).length > 0;
+    if (weak) console.warn(`[admin] Initial password for "${username}" is weak — a change will be required at first login.`);
+    admin = {
+      _id: `admin-${username}`,
+      username,
+      passwordHash: await hashPassword(plainPassword),
+      email,
+      mustChangePassword: weak,
+      lastLoginAt: null,
+      lastMfaAt: null,
+    };
     memAdmins.push(admin);
   }
   return admin;
@@ -102,6 +120,16 @@ async function ensureAdmin(username, plainPassword) {
 async function findAdmin(username) {
   if (isDbConnected()) return Admin.findOne({ username }).lean();
   return memAdmins.find((a) => a.username === username) || null;
+}
+
+async function setAdminFields(username, fields) {
+  if (isDbConnected()) {
+    return Admin.findOneAndUpdate({ username }, { $set: fields }, { new: true }).lean();
+  }
+  const admin = memAdmins.find((a) => a.username === username);
+  if (!admin) return null;
+  Object.assign(admin, fields);
+  return admin;
 }
 
 function slugify(text) {
@@ -264,6 +292,7 @@ module.exports = {
   createInquiry,
   ensureAdmin,
   findAdmin,
+  setAdminFields,
   adminListSpots,
   getSpotAny,
   createSpot,

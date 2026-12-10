@@ -6,6 +6,7 @@ import GlassSpotlight from '../components/GlassSpotlight.jsx';
 import HeroRing from '../components/HeroRing.jsx';
 import HeroCoverflow from '../components/HeroCoverflow.jsx';
 import HeroTitle from '../components/HeroTitle.jsx';
+import SwapText from '../components/SwapText.jsx';
 import { getSpots, getCategories, getTours, imgFallback, categoryLabel } from '../lib/api.js';
 import { useReveal, gsap, ScrollTrigger, motionOK } from '../hooks/useReveal.js';
 
@@ -135,8 +136,8 @@ export default function Home() {
       <section className="section">
         <div className="wrap">
           <div className="section-head" data-reveal>
-            <p className="kicker">We plan, you explore</p>
-            <h2>How the hunt works</h2>
+            <div className="kicker"><SwapText text="We plan, you explore" variant="kicker" color="#0e7a3d" /></div>
+            <h2><SwapText text="How the hunt works" /></h2>
           </div>
           <div className="steps">
             {[
@@ -157,7 +158,7 @@ export default function Home() {
       <section className="section section-cream">
         <div className="wrap">
           <div className="section-head row" data-reveal>
-            <div><p className="kicker">Guided by locals</p><h2>Join a tour</h2></div>
+            <div><div className="kicker"><SwapText text="Guided by locals" variant="kicker" color="#0e7a3d" /></div><h2><SwapText text="Join a tour" /></h2></div>
             <Link to="/tours" className="btn btn-dark">All tours</Link>
           </div>
           <div className="tour-teasers">
@@ -181,8 +182,8 @@ export default function Home() {
       <section className="section">
         <div className="wrap">
           <div className="section-head" data-reveal>
-            <p className="kicker">Word on the street</p>
-            <h2>Explorers love the hunt</h2>
+            <div className="kicker"><SwapText text="Word on the street" variant="kicker" color="#0e7a3d" /></div>
+            <h2><SwapText text="Explorers love the hunt" /></h2>
           </div>
           <div className="quotes">
             {[

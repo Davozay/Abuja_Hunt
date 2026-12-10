@@ -93,7 +93,19 @@ router.get('/tours/:slug', async (req, res, next) => {
 
 const inquiryValidation = [
   body('name').trim().isLength({ min: 2, max: 80 }).escape(),
-  body('contact').trim().isLength({ min: 3, max: 120 }).escape(),
+  body('email').trim().isEmail().normalizeEmail().isLength({ max: 120 }),
+  body('reachVia').optional().isIn(['email', 'whatsapp', 'both']),
+  body('contact')
+    .trim()
+    .custom((value, { req }) => {
+      const via = req.body.reachVia || 'both';
+      if (via !== 'email' && (!value || value.length < 3)) {
+        throw new Error('Add your WhatsApp number, or choose email only.');
+      }
+      if (value && value.length > 40) throw new Error('Phone number is too long.');
+      return true;
+    })
+    .escape(),
   body('type').optional().isIn(['tour', 'business', 'general']),
   body('tourSlug').optional({ values: 'falsy' }).trim().isLength({ max: 120 }).escape(),
   body('date').optional({ values: 'falsy' }).trim().isLength({ max: 40 }).escape(),
@@ -107,10 +119,12 @@ router.post('/inquiries', writeLimiter, doubleCsrfProtection, inquiryValidation,
     if (!errors.isEmpty()) {
       return res.status(422).json({ error: 'Please check your details.', fields: errors.mapped() });
     }
-    const { name, contact, type, tourSlug, date, partySize, message } = req.body;
+    const { name, contact, email, reachVia, type, tourSlug, date, partySize, message } = req.body;
     const saved = await store.createInquiry({
       name,
-      contact,
+      contact: contact || '',
+      email,
+      reachVia: reachVia || 'both',
       type: type || 'general',
       tourSlug: tourSlug || '',
       date: date || '',

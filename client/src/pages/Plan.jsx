@@ -3,12 +3,16 @@ import { useSearchParams } from 'react-router-dom';
 import { getTours, submitInquiry } from '../lib/api.js';
 import { useReveal } from '../hooks/useReveal.js';
 
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 export default function Plan() {
   const [params] = useSearchParams();
   const [tours, setTours] = useState([]);
   const [form, setForm] = useState({
     name: '',
+    email: '',
     contact: '',
+    reachVia: 'both',
     type: params.get('type') || 'tour',
     tourSlug: params.get('tour') || '',
     spot: params.get('spot') || '',
@@ -42,7 +46,10 @@ export default function Plan() {
     }
     const local = {};
     if (form.name.trim().length < 2) local.name = 'Tell us your name.';
-    if (form.contact.trim().length < 3) local.contact = 'How do we reach you? (phone or email)';
+    if (!EMAIL_RE.test(form.email.trim())) local.email = 'Enter a valid email address.';
+    if (form.reachVia !== 'email' && form.contact.trim().length < 3) {
+      local.contact = 'Add your WhatsApp number, or choose email only.';
+    }
     if (form.message.trim().length < 5) local.message = 'Tell us a little about your plan.';
     setErrors(local);
     if (Object.keys(local).length) return;
@@ -50,7 +57,9 @@ export default function Plan() {
     try {
       await submitInquiry({
         name: form.name.trim(),
-        contact: form.contact.trim(),
+        email: form.email.trim(),
+        contact: form.contact.trim() || undefined,
+        reachVia: form.reachVia,
         type: form.type,
         tourSlug: form.tourSlug || undefined,
         date: form.date || undefined,
@@ -90,9 +99,10 @@ export default function Plan() {
       <form className="form" onSubmit={onSubmit} noValidate data-reveal>
         <div className="form-grid">
           <label>Your name*<input value={form.name} onChange={(e) => set('name', e.target.value)} placeholder="Adaeze Okafor" autoComplete="name" />{errors.name && <em>{errors.name}</em>}</label>
-          <label>Phone or email*<input value={form.contact} onChange={(e) => set('contact', e.target.value)} placeholder="0803 000 0000" autoComplete="tel" />{errors.contact && <em>{errors.contact}</em>}</label>
+          <label>Email*<input type="email" value={form.email} onChange={(e) => set('email', e.target.value)} placeholder="you@example.com" autoComplete="email" />{errors.email && <em>{errors.email}</em>}</label>
         </div>
         <div className="form-grid">
+          <label>WhatsApp / phone number<input value={form.contact} onChange={(e) => set('contact', e.target.value)} placeholder="0803 000 0000" autoComplete="tel" />{errors.contact && <em>{errors.contact}</em>}</label>
           <label>I want to…
             <select value={form.type} onChange={(e) => set('type', e.target.value)}>
               <option value="tour">Book a tour</option>
@@ -100,15 +110,25 @@ export default function Plan() {
               <option value="business">Business / partnership</option>
             </select>
           </label>
-          {form.type === 'tour' && (
-            <label>Which tour?
-              <select value={form.tourSlug} onChange={(e) => set('tourSlug', e.target.value)}>
-                <option value="">Not sure yet</option>
-                {tours.map((t) => <option key={t.slug} value={t.slug}>{t.title}</option>)}
-              </select>
-            </label>
-          )}
         </div>
+        <div className="reach-group">
+          <span>Reach me via</span>
+          <div className="reach-pills">
+            {[['both', 'Email + WhatsApp'], ['email', 'Email only'], ['whatsapp', 'WhatsApp only']].map(([v, l]) => (
+              <button key={v} type="button" className={form.reachVia === v ? 'pill active' : 'pill'} onClick={() => set('reachVia', v)}>
+                {l}
+              </button>
+            ))}
+          </div>
+        </div>
+        {form.type === 'tour' && (
+          <label>Which tour?
+            <select value={form.tourSlug} onChange={(e) => set('tourSlug', e.target.value)}>
+              <option value="">Not sure yet</option>
+              {tours.map((t) => <option key={t.slug} value={t.slug}>{t.title}</option>)}
+            </select>
+          </label>
+        )}
         <div className="form-grid">
           <label>Preferred date<input type="date" value={form.date} onChange={(e) => set('date', e.target.value)} /></label>
           <label>How many people?<input type="number" min="1" max="200" value={form.partySize} onChange={(e) => set('partySize', e.target.value)} /></label>

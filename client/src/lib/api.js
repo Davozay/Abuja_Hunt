@@ -35,6 +35,7 @@ export async function apiMutate(method, path, body, retried = false) {
     const err = new Error(data.error || 'Request failed');
     err.status = res.status;
     err.fields = data.fields;
+    err.data = data;
     throw err;
   }
   return data;
@@ -69,6 +70,8 @@ export const submitInquiry = (payload) => apiPost('/inquiries', payload);
 export const adminLogin = (username, password) => apiPost('/admin/login', { username, password });
 export const adminLogout = () => apiPost('/admin/logout', {});
 export const adminMe = () => apiGet('/admin/me');
+export const adminVerifyMfa = (mfaToken, code) => apiPost('/admin/verify-mfa', { mfaToken, code });
+export const adminChangePassword = (current, next) => apiPatch('/admin/password', { current, next });
 export const getStats = () => apiGet('/admin/stats');
 export const getAdminInquiries = (params = {}) => {
   const q = new URLSearchParams();
